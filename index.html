@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ioannis Graphics</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+:root{
+  --bg: #07080b;
+  --bg2:#0b0d12;
+  --text:#f2f2f2;
+  --muted:#b7bcc6;
+  --card: rgba(255,255,255,0.055);
+  --cardBorder: rgba(255,255,255,0.12);
+  --shadow: rgba(0,0,0,0.55);
+  --accent: #ffffff;
+  --radius: 28px;
+
+  --meter: rgba(255,255,255,0.20);
+  --meterFill: rgba(255,255,255,0.85);
+  --meterGlow: rgba(255,255,255,0.28);
+
+  --sOrange:#F57C1F;
+  --sTeal:#2FB59B;
+  --sYellow:#FFB21A;
+  --sBlue:#2F4FA7;
+  --sPink:#C3224C;
+}
+
+*{ box-sizing:border-box; }
+html, body{ height:100%; }
+
+body{
+  margin:0;
+  font-family:'Inter', sans-serif;
+  color:var(--text);
+  background: radial-gradient(1200px 900px at 20% 10%, #0c1020 0%, transparent 60%),
+              radial-gradient(1100px 800px at 85% 20%, #1a0c16 0%, transparent 62%),
+              radial-gradient(900px 700px at 50% 90%, #0b1a18 0%, transparent 60%),
+              linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  overflow-x:hidden;
+  scroll-behavior:smooth;
+  cursor:none; /* custom cursor */
+}
+
+/* ===== Animated gradient layer (subtle) ===== */
+body::before{
+  content:"";
+  position:fixed;
+  inset:-40%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(30,58,138,0.75), transparent 42%),
+    radial-gradient(circle at 72% 55%, rgba(255,123,0,0.65), transparent 40%),
+    radial-gradient(circle at 52% 82%, rgba(139,92,246,0.55), transparent 42%);
+  animation:bgMove 18s infinite linear;
+  z-index:-2;
+  opacity:0.18;
+  transform: translate3d(0,0,0);
+}
+@keyframes bgMove{
+  0%{ transform:translate3d(0,0,0); }
+  50%{ transform:translate3d(-8%, -8%,0); }
+  100%{ transform:translate3d(0,0,0); }
+}
+
+/* ===== Extra dark veil (readability) ===== */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background: radial-gradient(1000px 800px at 50% 0%, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.68) 65%, rgba(0,0,0,0.78) 100%);
+  z-index:-1;
+  pointer-events:none;
+}
+
+/* ===== Page Transition Veil ===== */
+#veil{
+  position:fixed;
+  inset:0;
+  background: rgba(0,0,0,0.0);
+  backdrop-filter: blur(0px);
+  opacity:0;
+  pointer-events:none;
+  transition: opacity .45s ease, backdrop-filter .45s ease;
+  z-index: 9998;
+}
+#veil.on{
+  opacity:1;
+  backdrop-filter: blur(10px);
+  background: rgba(0,0,0,0.35);
+}
+
+/* ===== Custom Cursor ===== */
+.cursor-dot{
+  position:fixed;
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:#fff;
+  transform: translate(-50%,-50%);
+  z-index:10000;
+  pointer-events:none;
+  opacity:0.95;
+}
+.cursor-ring{
+  position:fixed;
+  width:34px;
+  height:34px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.5);
+  transform: translate(-50%,-50%);
+  z-index:9999;
+  pointer-events:none;
+  transition: width .18s ease, height .18s ease, border-color .18s ease, opacity .18s ease, transform .05s linear;
+  opacity:0.75;
+}
+.is-hover .cursor-ring{
+  width:52px;
+  height:52px;
+  border-color: rgba(255,255,255,0.75);
+  opacity:0.9;
+}
+
+/* ===== Scroll Progress Meter ===== */
+#scrollMeter{
+  position:fixed;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 280px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(10px);
+  z-index: 9000;
+  overflow:hidden;
+  box-shadow: 0 18px 55px rgba(0,0,0,0.45);
+}
+#scrollMeter .fill{
+  position:absolute;
+  left:0; bottom:0;
+  width:100%;
+  height:0%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.0) 0%, var(--meterFill) 70%, rgba(255,255,255,0.95) 100%);
+  box-shadow: 0 0 28px var(--meterGlow);
+  transition: height .12s linear;
+}
+#scrollMeter .badge{
+  position:absolute;
+  left: 18px;
+  bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.45);
+  border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(10px);
+  color: rgba(255,255,255,0.92);
+  font-size: 12px;
+  letter-spacing: .2px;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+@media (max-width: 760px){
+  #scrollMeter{
+    left: 10px;
+    height: 220px;
+  }
+}
+
+/* ===== Top Bar (persistent on main page) ===== */
+.siteTop{
+  position:fixed;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap: 14px;
+  z-index: 9001;
+  pointer-events:none; /* enable only links */
+}
+.siteTop .left, .siteTop .right{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pill{
+  pointer-events:none;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.10);
+  backdrop-filter: blur(12px);
+  color: rgba(183,188,198,0.92);
+  font-size: 12px;
+  letter-spacing: .25px;
+  white-space: nowrap;
+}
+.pill .accent{ color: rgba(255,255,255,0.92); }
+.pillLink{
+  pointer-events:auto;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+  transition: transform .25s ease, background .25s ease, border-color .25s ease, opacity .25s ease;
+}
+.pillLink:hover{
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.92);
+}
+
+/* ===== WELCOME ===== */
+#welcome{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+  transition: opacity 1s ease, transform 1s ease;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(26px);
+}
+#welcome::before{
+  content:"";
+  position:absolute;
+  inset:-30%;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(30,58,138,0.9), transparent 45%),
+    radial-gradient(circle at 70% 55%, rgba(255,123,0,0.85), transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(139,92,246,0.75), transparent 45%);
+  filter: blur(30px);
+  opacity:0.28;
+  animation: bgMove 16s infinite linear;
+  z-index:0;
+}
+#mouseGlow{
+  position:absolute;
+  inset:-30%;
+  background:
+    radial-gradient(260px 260px at var(--mx, 50%) var(--my, 35%),
+      rgba(255,255,255,0.14) 0%,
+      rgba(255,255,255,0.06) 28%,
+      transparent 62%);
+  filter: blur(12px);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  pointer-events:none;
+  z-index: 1;
+}
+#welcome .inner{
+  position:relative;
+  z-index: 3;
+  text-align:center;
+  padding: 20px;
+  max-width: 980px;
+}
+#welcome h1{
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight:800;
+  letter-spacing:-2px;
+  margin:0;
+  animation: fadeUp 1.1s ease both;
+}
+#welcome p{
+  margin: 18px auto 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  max-width: 760px;
+  animation: fadeUp 1.2s ease .05s both;
+}
+
+button, a{ font-family: inherit; }
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding: 16px 46px;
+  border-radius: 999px;
+  border: 0;
+  background: #fff;
+  color:#000;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .35s ease, box-shadow .35s ease, opacity .35s ease;
+  will-change: transform;
+  user-select:none;
+}
+.btn:hover{
+  transform: translateY(-4px);
+  box-shadow: 0 18px 46px rgba(0,0,0,0.45);
+}
+#welcome .cta{
+  margin-top: 28px;
+  animation: fadeUp 1.25s ease .08s both;
+}
+.btn.shy{ position:relative; }
+
+/* ===== HEADER ===== */
+header{
+  text-align:center;
+  padding: 230px 20px 120px; /* more top padding because of fixed top bar */
+}
+header h1{
+  font-size: clamp(2.6rem, 5.5vw, 4rem);
+  font-weight:800;
+  letter-spacing:-2px;
+  margin:0;
+}
+header p{
+  color:#bfc5cf;
+  font-size:1.1rem;
+  margin-top: 14px;
+}
+
+/* ===== PROJECTS ===== */
+.projects{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 50px;
+  padding: 100px 10%;
+}
+
+/* Project card with "cover fade" to reveal first image */
+.project{
+  position:relative;
+  overflow:hidden;
+  border-radius: var(--radius);
+  cursor:pointer;
+  border: 1px solid var(--cardBorder);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.18);
+  transition: transform .55s cubic-bezier(.2,.8,.2,1), box-shadow .55s cubic-bezier(.2,.8,.2,1), border-color .55s ease;
+  min-height: 340px;
+  background: rgba(255,255,255,0.02);
+}
+.project:hover{
+  transform: translateY(-14px) scale(1.02);
+  box-shadow: 0 30px 90px rgba(0,0,0,0.55);
+  border-color: rgba(255,255,255,0.18);
+}
+
+/* first image as background */
+.project .bg{
+  position:absolute;
+  inset:0;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(1.05) contrast(1.05);
+  transform: scale(1.02);
+}
+.project .bg::after{
+  /* dark gradient for legibility */
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(900px 420px at 10% 0%, rgba(255,255,255,0.10), transparent 55%),
+    linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0.92) 100%);
+}
+
+/* frosted "cover" that fades to show image */
+.project .cover{
+  position:absolute;
+  inset:0;
+  background: rgba(255,255,255,0.055);
+  backdrop-filter: blur(18px);
+  transition: opacity .55s cubic-bezier(.2,.8,.2,1);
+  opacity: 0.92; /* visible by default */
+}
+.project:hover .cover{ opacity: 0.35; }
+
+/* content */
+.project .content{
+  position:relative;
+  z-index:2;
+  padding: 56px 40px 54px;
+}
+.project h3{
+  margin:0 0 10px 0;
+  font-size:1.6rem;
+  letter-spacing:-0.5px;
+}
+.project p{
+  margin:0;
+  color: rgba(207,213,223,0.92);
+  line-height: 1.65;
+  max-width: 880px;
+}
+
+/* ===== SERVICES (like your image) ===== */
+.services{ padding: 80px 10% 40px; }
+.servicesWrap{
+  max-width: 980px;
+  margin: 0 auto;
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.10);
+  backdrop-filter: blur(14px);
+  border-radius: 26px;
+  box-shadow: 0 18px 60px rgba(0,0,0,0.35);
+  overflow:hidden;
+}
+.servicesHeader{
+  padding: 34px 34px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+}
+.servicesHeader h2{
+  margin:0;
+  font-size: 2.4rem;
+  letter-spacing: -1px;
+}
+.servicesList{
+  padding: 28px 34px 34px;
+  display:grid;
+  gap: 18px;
+}
+.serviceRow{
+  display:grid;
+  grid-template-columns: 40px 1fr;
+  gap: 18px;
+  align-items:flex-start;
+}
+.icon{
+  width: 26px;
+  height: 26px;
+  margin-top: 6px;
+  flex: 0 0 auto;
+}
+.iSquare{ background: var(--sOrange); }
+.iDiamond{ background: var(--sTeal); transform: rotate(45deg); }
+.iCircle{ background: var(--sYellow); border-radius: 999px; }
+.iTriangle{
+  width: 0; height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-bottom: 24px solid var(--sBlue);
+  background: none;
+}
+.iDiamondPink{ background: var(--sPink); transform: rotate(45deg); }
+
+.serviceText .title{
+  font-size: 2.05rem;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  margin: 0;
+  line-height: 1.05;
+}
+.serviceText .desc{
+  margin: 8px 0 0;
+  color: rgba(183,188,198,0.92);
+  line-height: 1.6;
+  font-size: 1.02rem;
+  max-width: 780px;
+}
+@media (max-width: 760px){
+  .servicesHeader h2{ font-size: 2.05rem; }
+  .serviceText .title{ font-size: 1.65rem; }
+  .servicesHeader, .servicesList{ padding-left: 20px; padding-right: 20px; }
+}
+
+/* ===== ABOUT ===== */
+.about{
+  padding: 100px 10% 140px;
+  text-align:center;
+}
+.about h2{ font-size: 3rem; margin-bottom: 22px; }
+.about .lead{
+  max-width: 980px;
+  margin: 0 auto 26px;
+  line-height: 1.9;
+  color:#cfd5df;
+  font-size: 1.08rem;
+}
+.aboutGrid{
+  max-width: 980px;
+  margin: 0 auto;
+  display:grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 26px;
+  align-items: start;
+}
+@media (max-width: 980px){
+  .aboutGrid{ grid-template-columns: 1fr; }
+}
+.aboutCard{
+  text-align:left;
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.10);
+  backdrop-filter: blur(14px);
+  border-radius: 22px;
+  padding: 22px 22px;
+  box-shadow: 0 18px 60px rgba(0,0,0,0.35);
+}
+.aboutCard h3{
+  margin:0 0 12px 0;
+  font-size: 1.2rem;
+  letter-spacing: -.2px;
+}
+.aboutCard ul{
+  margin: 0;
+  padding-left: 18px;
+  color: rgba(207,213,223,0.92);
+  line-height: 1.7;
+}
+.aboutCard li{ margin: 8px 0; }
+.muted{ color: rgba(183,188,198,0.92); }
+
+/* ===== Stats (circles) under About ===== */
+.aboutStats{
+  margin: 38px auto 0;
+  max-width: 980px;
+}
+.stats{
+  margin: 0 auto;
+  display:flex;
+  gap: 22px;
+  justify-content:center;
+  flex-wrap: wrap;
+}
+.stat{
+  width: 170px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.10);
+  backdrop-filter: blur(14px);
+  padding: 16px 14px 14px;
+  box-shadow: 0 18px 60px rgba(0,0,0,0.35);
+}
+.stat .label{
+  margin-top: 10px;
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.90);
+  letter-spacing: -.1px;
+}
+.stat .note{
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: rgba(183,188,198,0.85);
+  line-height: 1.35;
+}
+.ringWrap{
+  position:relative;
+  width: 110px;
+  height: 110px;
+  margin: 0 auto;
+}
+.ringWrap svg{ width:110px; height:110px; transform: rotate(-90deg); }
+.ringWrap .center{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.ringWrap .value{
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.ringWrap .sub{
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: rgba(183,188,198,0.9);
+}
+
+/* ===== CONTACT ===== */
+.contact{
+  padding: 140px 10%;
+  text-align:center;
+}
+.contact h2{
+  font-size: 3rem;
+  margin-bottom: 50px;
+}
+.contact-buttons a{ text-decoration:none; }
+.contact-buttons .btn{ margin: 12px; }
+
+/* ===== FOOTER ===== */
+footer{
+  text-align:center;
+  padding: 52px 20px;
+  color:#8d94a0;
+  font-size:0.95rem;
+}
+
+/* ===== MODAL (project images) ===== */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(10px);
+  overflow-y:auto;
+  padding: 110px 10%;
+  z-index:999;
+  animation: modalIn .35s ease both;
+}
+@keyframes modalIn{
+  from{opacity:0; transform: translateY(12px);}
+  to{opacity:1; transform: translateY(0);}
+}
+.modal img{
+  width:100%;
+  margin-bottom:40px;
+  border-radius:24px;
+  box-shadow: 0 18px 70px rgba(0,0,0,0.55);
+}
+.close{
+  position:fixed;
+  top:40px;
+  right:60px;
+  font-size:2rem;
+  cursor:pointer;
+  user-select:none;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(10px);
+}
+
+/* ===== Confirm Call Modal ===== */
+#confirmCall{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index: 9999;
+  align-items:center;
+  justify-content:center;
+}
+#confirmCall.on{ display:flex; }
+#confirmCall .backdrop{
+  position:absolute;
+  inset:0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(10px);
+}
+#confirmCall .panel{
+  position:relative;
+  width: min(520px, calc(100% - 36px));
+  border-radius: 26px;
+  background: rgba(15,15,18,0.72);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 30px 110px rgba(0,0,0,0.65);
+  padding: 22px 22px 18px;
+}
+#confirmCall .panel h3{
+  margin:0 0 10px;
+  font-size: 1.2rem;
+  letter-spacing: -.2px;
+}
+#confirmCall .panel p{
+  margin: 0 0 16px;
+  color: rgba(183,188,198,0.92);
+  line-height: 1.6;
+}
+#confirmCall .actions{
+  display:flex;
+  gap: 12px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+.btnGhost{
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.92);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+.btnGhost:hover{ box-shadow: 0 18px 46px rgba(0,0,0,0.45); }
+
+/* ===== Reveal on scroll ===== */
+.reveal{
+  opacity:0;
+  transform: translateY(26px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.reveal.in{
+  opacity:1;
+  transform: translateY(0);
+}
+
+/* ===== Reduce motion support ===== */
+@media (prefers-reduced-motion: reduce){
+  body::before{ animation:none; }
+  .reveal{ transition:none; }
+  .modal{ animation:none; }
+  #welcome h1, #welcome p, #welcome .cta{ animation:none; }
+  .project, .project .cover{ transition:none; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(26px);}
+  to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Persistent Top Bar (main page + also visible under welcome) -->
+<div class="siteTop" id="siteTop">
+  <div class="left">
+    <div class="pill"><span class="accent">Ιωάννης Βαρυτιμίδης</span></div>
+    <div class="pill">Graphic Designer • Illustrator</div>
+  </div>
+  <div class="right">
+    <a class="pill pillLink" href="mailto:Ioannisgraphics@gmail.com" aria-label="Email Ioannis">Ioannisgraphics@gmail.com</a>
+    <a class="pill pillLink" href="tel:+306949711637" aria-label="Call Ioannis">+30 694 971 1637</a>
+  </div>
+</div>
+
+<!-- Scroll Meter -->
+<div id="scrollMeter" aria-hidden="true">
+  <div class="fill" id="scrollFill"></div>
+  <div class="badge"><span id="scrollPct">0%</span></div>
+</div>
+
+<div id="veil"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Confirm Call -->
+<div id="confirmCall" role="dialog" aria-modal="true" aria-label="Confirm call">
+  <div class="backdrop" onclick="hideCallConfirm()"></div>
+  <div class="panel">
+    <h3>Call Ioannis?</h3>
+    <p>Θες να ξεκινήσεις κλήση τώρα; (Αν είσαι σε desktop, ίσως να μην υποστηρίζεται απευθείας.)</p>
+    <div class="actions">
+      <button class="btn btnGhost magnetic" onclick="hideCallConfirm()">Cancel</button>
+      <a class="btn magnetic" id="confirmCallLink" href="tel:+306949711637">Call</a>
+    </div>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div id="welcome">
+  <div id="mouseGlow" aria-hidden="true"></div>
+
+  <div class="inner">
+    <h1>Ioannis Graphics</h1>
+    <p>Branding • Visual Identity • Digital Design — minimal, bold systems that scale.</p>
+
+    <div class="cta">
+      <button class="btn magnetic shy" id="enterBtn" onclick="enterSite()">Enter</button>
+    </div>
+  </div>
+</div>
+
+<header class="reveal">
+  <h1>Ioannis Graphics</h1>
+  <p>Branding • Visual Identity • Digital Design</p>
+</header>
+
+<!-- PROJECTS (6 cards total, all with the same fade cover effect) -->
+<section class="projects reveal">
+
+  <!-- 1) NEW: Poster Design & Motion Graphics -->
+  <div class="project" onclick="openModal('modalThe')" role="button" tabindex="0">
+    <div class="bg" style="background-image:url('images/the_1.jpg');"></div>
+    <div class="cover" aria-hidden="true"></div>
+    <div class="content">
+      <h3>Poster Design &amp; Motion Graphics</h3>
+      <p>
+        Visual identity and stage design for the play “Stories of Grandpa Aristophanes”, inspired by ancient Athens.
+        Included poster design and TV poster, as well as motion graphics for the production.
+      </p>
+    </div>
+  </div>
+
+  <!-- 2) NEW: Social Media & Thumbnail Design -->
+  <div class="project" onclick="openModal('modalWeb')" role="button" tabindex="0">
+    <div class="bg" style="background-image:url('images/web_1.jpg');"></div>
+    <div class="cover" aria-hidden="true"></div>
+    <div class="content">
+      <h3>Social Media &amp; Thumbnail Design</h3>
+      <p>
+        Social media campaign visuals and thumbnail design for digital promotion and audience engagement.
+      </p>
+    </div>
+  </div>
+
+  <!-- 3) NEW: Virtus Bologna BC Rebranding -->
+  <div class="project" onclick="openModal('modalVir')" role="button" tabindex="0">
+    <div class="bg" style="background-image:url('images/vir_1.jpg');"></div>
+    <div class="cover" aria-hidden="true"></div>
+    <div class="content">
+      <h3>Virtus Bologna BC Rebranding</h3>
+      <p>
+        Virtus Bologna BC rebranding focused on refining the historic “V” emblem, enhancing its structural geometry and symbolic presence while preserving the club’s legacy.
+        The redesigned mark introduces stronger line balance, improved proportion within the circular frame, and a more dynamic integration of the star, creating a contemporary identity system adaptable across digital, print, and motion applications while maintaining the prestige and heritage of the organization.
+      </p>
+    </div>
+  </div>
+
+  <!-- 4) EPIDOMAPLUS -->
+  <div class="project" onclick="openModal('modalEpidoma')" role="button" tabindex="0">
+    <div class="bg" style="background-image:url('images/epidoma_1.jpg');"></div>
+    <div class="cover" aria-hidden="true"></div>
+    <div class="content">
+      <h3>EpidomaPlus Branding</h3>
+      <p>
+        EpidomaPlus is a modern accounting and financial services brand built around a distinctive “e” monogram derived from its name.
+        The branding establishes a clean, professional identity through a bold geometric symbol that conveys structure and precision.
+        A strong blue palette paired with high-contrast dark surfaces reinforces trust and credibility, while refined typography and a consistent visual system ensure clarity and recognizability across all applications.
+      </p>
+    </div>
+  </div>
+
+  <!-- 5) ARCHE (fixed image names: arche_*.jpg) -->
+  <div class="project" onclick="openModal('modalArche')" role="button" tabindex="0">
+    <div class="bg" style="background-image:url('images/arche_1.jpg');"></div>
+    <div class="cover" aria-hidden="true"></div>
+    <div class="content">
+      <h3>Arche outdoor Branding</h3>
+      <p>
+        ARCHĒ Outdoor is a brand for durable, high-performance outdoor gear. Its identity pairs a bold logotype with an organic symbol, combining strength and adaptability.
+        Contrasting typography and a high-visibility lime palette with neutral tones ensure clarity, functionality, and impact across applications.
+      </p>
+    </div>
+  </div>
+
+  <!-- 6) PROMITHEAS PATRAS BC (title updated as requested) -->
+  <div class="project" onclick="openModal('modalProm')" role="button" tabindex="0">
+    <div class="bg" style="background-image:url('images/prom_1.jpg');"></div>
+    <div class="cover" aria-hidden="true"></div>
+    <div class="content">
+      <h3>Promitheas Patras BC Rebranding</h3>
+      <p>
+        Promitheas Patras BC is a professional basketball club, the redesign gives modern identity, focuses on a strong visual system,
+        combining custom typography and a dynamic symbol to ensure clarity, recognizability, and consistent design across all applications.
+      </p>
+    </div>
+  </div>
+
+</section>
+
+<!-- ΥΠΗΡΕΣΙΕΣ -->
+<section class="services reveal">
+  <div class="servicesWrap">
+    <div class="servicesHeader">
+      <h2>Υπηρεσίες:</h2>
+    </div>
+
+    <div class="servicesList">
+      <div class="serviceRow">
+        <div class="icon iSquare"></div>
+        <div class="serviceText">
+          <p class="title">Σχεδιασμός Λογοτύπου</p>
+          <p class="desc">Δημιουργούμε ένα δυνατό σήμα που ξεχωρίζει και “γράφει” σωστά σε όλες τις εφαρμογές.</p>
+        </div>
+      </div>
+
+      <div class="serviceRow">
+        <div class="icon iDiamond"></div>
+        <div class="serviceText">
+          <p class="title">Εταιρική Ταυτότητα</p>
+          <p class="desc">Χτίζουμε ολοκληρωμένο branding (χρώματα, γραμματοσειρές, κανόνες) ώστε το brand να είναι συνεπές παντού.</p>
+        </div>
+      </div>
+
+      <div class="serviceRow">
+        <div class="icon iCircle"></div>
+        <div class="serviceText">
+          <p class="title">Επαγγελματικές Κάρτες</p>
+          <p class="desc">Minimal και premium κάρτες με σωστή τυπογραφία, για να αφήνεις άψογη πρώτη εντύπωση.</p>
+        </div>
+      </div>
+
+      <div class="serviceRow">
+        <div class="icon iTriangle"></div>
+        <div class="serviceText">
+          <p class="title">Flyers &amp; Brochures</p>
+          <p class="desc">Έντυπα που εξηγούν καθαρά την υπηρεσία/προϊόν σου και οδηγούν τον πελάτη σε δράση.</p>
+        </div>
+      </div>
+
+      <div class="serviceRow">
+        <div class="icon iDiamondPink"></div>
+        <div class="serviceText">
+          <p class="title">Αφίσες &amp; Έντυπο Υλικό</p>
+          <p class="desc">Key visuals με έμφαση στην ιεραρχία και το concept — για events, καταστήματα, καμπάνιες.</p>
+        </div>
+      </div>
+
+      <div class="serviceRow">
+        <div class="icon iCircle"></div>
+        <div class="serviceText">
+          <p class="title">Σχεδιασμός Social Media</p>
+          <p class="desc">Συνεπές look σε posts &amp; stories ώστε το προφίλ σου να δείχνει επαγγελματικό και αναγνωρίσιμο.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about reveal">
+  <h2>About</h2>
+
+  <p class="lead">
+    Ονομάζομαι <strong>Ioannis</strong> και είμαι γραφίστας με εξειδίκευση στη δημιουργία ολοκληρωμένης οπτικής ταυτότητας για επιχειρήσεις και brands, αναλαμβάνουμε σχεδιασμό λογοτύπου, branding, εταιρικά έντυπα, συσκευασίες, αφίσες, social media creatives, καθώς και σχεδιασμό για digital και print εφαρμογές. Στόχος μας, να δημιουργούμε design με στρατηγική σκέψη και αισθητική συνέπεια, που δεν είναι απλώς όμορφο αλλά λειτουργεί εμπορικά. Κάθε project αντιμετωπίζεται εξατομικευμένα, με έμφαση στη λεπτομέρεια, τη σωστή τυπογραφία και τη συνοχή της ταυτότητας. Αν αναζητάς επαγγελματικό, σύγχρονο και αποτελεσματικό γραφιστικό σχεδιασμό που ενισχύει την εικόνα της επιχείρησής σου, έλα να συνεργαστούμε.
+  </p>
+
+  <div class="aboutGrid">
+    <div class="aboutCard">
+      <h3>Τι αναλαμβάνω</h3>
+      <ul>
+        <li><strong>Logo &amp; Brand Identity</strong> (σύστημα, εφαρμογές, consistency)</li>
+        <li><strong>Εταιρικά έντυπα</strong> (κάρτες, τιμοκατάλογοι, παρουσιάσεις)</li>
+        <li><strong>Packaging</strong> &amp; product visuals</li>
+        <li><strong>Αφίσες</strong>, flyers, brochures</li>
+        <li><strong>Social media creatives</strong> (posts, stories, templates)</li>
+      </ul>
+    </div>
+
+    <div class="aboutCard">
+      <h3>Πώς δουλεύω</h3>
+      <ul>
+        <li><strong>Σύντομη στρατηγική</strong>: στόχοι, κοινό, ύφος</li>
+        <li><strong>Concept</strong>: κατευθύνσεις με λογική και καθαρή επιλογή</li>
+        <li><strong>Σύστημα</strong>: κανόνες, grid, typographic discipline</li>
+        <li><strong>Παράδοση</strong>: σωστά αρχεία για print + digital</li>
+        <li class="muted">Στόχος: ένα brand που δείχνει σωστό παντού.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="aboutStats">
+    <div class="stats" id="stats">
+      <div class="stat">
+        <div class="ringWrap" data-value="92">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10"/>
+            <circle class="fg" cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"/>
+          </svg>
+          <div class="center">
+            <div class="value"><span class="num">0</span>%</div>
+            <div class="sub">Clarity</div>
+          </div>
+        </div>
+        <div class="label">Καθαρό μήνυμα</div>
+        <div class="note">Ιεραρχία, readability, direction.</div>
+      </div>
+
+      <div class="stat">
+        <div class="ringWrap" data-value="88">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10"/>
+            <circle class="fg" cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"/>
+          </svg>
+          <div class="center">
+            <div class="value"><span class="num">0</span>%</div>
+            <div class="sub">Recall</div>
+          </div>
+        </div>
+        <div class="label">Αναγνωρισιμότητα</div>
+        <div class="note">Σήματα που “μένουν”.</div>
+      </div>
+
+      <div class="stat">
+        <div class="ringWrap" data-value="84">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10"/>
+            <circle class="fg" cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302"/>
+          </svg>
+          <div class="center">
+            <div class="value"><span class="num">0</span>%</div>
+            <div class="sub">Impact</div>
+          </div>
+        </div>
+        <div class="label">Εμπορικό αποτέλεσμα</div>
+        <div class="note">Design που δουλεύει στην πράξη.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact reveal">
+  <h2>Let’s Work Together</h2>
+  <div class="contact-buttons">
+    <a class="btn magnetic"
+       href="mailto:Ioannisgraphics@gmail.com?subject=Project%20Inquiry&body=Γεια%20Ιωάννη,%0A%0AΘα%20ήθελα%20να%20συζητήσουμε%20για...%0A%0AΌνομα:%20">
+      Email
+    </a>
+
+    <!-- Call now asks first -->
+    <a class="btn magnetic" href="#" id="callBtn" data-tel="+306949711637">
+      Call
+    </a>
+
+    <a class="btn magnetic"
+       href="https://wa.me/306949711637?text=Γεια%20Ιωάννη!%20Θα%20ήθελα%20να%20συζητήσουμε%20για%20ένα%20project."
+       target="_blank" rel="noopener">
+      WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer class="reveal">
+  © 2026 IOANNIS BARYTIMIDIS. — All rights reserved.
+</footer>
+
+<!-- MODALS -->
+
+<!-- EPIDOMA -->
+<div id="modalEpidoma" class="modal">
+  <span class="close magnetic" onclick="closeModal()">×</span>
+  <img src="images/epidoma_1.jpg" alt="EpidomaPlus Branding 1">
+  <img src="images/epidoma_2.jpg" alt="EpidomaPlus Branding 2">
+  <img src="images/epidoma_3.jpg" alt="EpidomaPlus Branding 3">
+  <img src="images/epidoma_4.jpg" alt="EpidomaPlus Branding 4">
+  <img src="images/epidoma_5.jpg" alt="EpidomaPlus Branding 5">
+</div>
+
+<!-- NEW: THE (Poster/Motion) -->
+<div id="modalThe" class="modal">
+  <span class="close magnetic" onclick="closeModal()">×</span>
+  <img src="images/the_1.jpg" alt="Poster Design & Motion Graphics 1">
+  <img src="images/the_2.jpg" alt="Poster Design & Motion Graphics 2">
+  <img src="images/the_3.jpg" alt="Poster Design & Motion Graphics 3">
+  <img src="images/the_4.jpg" alt="Poster Design & Motion Graphics 4">
+  <img src="images/the_5.jpg" alt="Poster Design & Motion Graphics 5">
+</div>
+
+<!-- NEW: WEB (Social/Thumbnail) -->
+<div id="modalWeb" class="modal">
+  <span class="close magnetic" onclick="closeModal()">×</span>
+  <img src="images/web_1.jpg" alt="Social Media & Thumbnail Design 1">
+  <img src="images/web_2.jpg" alt="Social Media & Thumbnail Design 2">
+  <img src="images/web_3.jpg" alt="Social Media & Thumbnail Design 3">
+  <img src="images/web_4.jpg" alt="Social Media & Thumbnail Design 4">
+  <img src="images/web_5.jpg" alt="Social Media & Thumbnail Design 5">
+</div>
+
+<!-- NEW: VIR (Virtus) -->
+<div id="modalVir" class="modal">
+  <span class="close magnetic" onclick="closeModal()">×</span>
+  <img src="images/vir_1.jpg" alt="Virtus Bologna BC Rebranding 1">
+  <img src="images/vir_2.jpg" alt="Virtus Bologna BC Rebranding 2">
+  <img src="images/vir_3.jpg" alt="Virtus Bologna BC Rebranding 3">
+  <img src="images/vir_4.jpg" alt="Virtus Bologna BC Rebranding 4">
+  <img src="images/vir_5.jpg" alt="Virtus Bologna BC Rebranding 5">
+</div>
+
+<!-- ARCHE (fixed image names: arche_*.jpg) -->
+<div id="modalArche" class="modal">
+  <span class="close magnetic" onclick="closeModal()">×</span>
+  <img src="images/arche_1.jpg" alt="Arche outdoor Branding 1">
+  <img src="images/arche_2.jpg" alt="Arche outdoor Branding 2">
+  <img src="images/arche_3.jpg" alt="Arche outdoor Branding 3">
+  <img src="images/arche_4.jpg" alt="Arche outdoor Branding 4">
+  <img src="images/arche_5.jpg" alt="Arche outdoor Branding 5">
+</div>
+
+<!-- PROMITHEAS -->
+<div id="modalProm" class="modal">
+  <span class="close magnetic" onclick="closeModal()">×</span>
+  <img src="images/prom_1.jpg" alt="Promitheas Patras BC Rebranding 1">
+  <img src="images/prom_2.jpg" alt="Promitheas Patras BC Rebranding 2">
+  <img src="images/prom_3.jpg" alt="Promitheas Patras BC Rebranding 3">
+  <img src="images/prom_4.jpg" alt="Promitheas Patras BC Rebranding 4">
+  <img src="images/prom_5.jpg" alt="Promitheas Patras BC Rebranding 5">
+</div>
+
+<script>
+/* ===== Custom Cursor ===== */
+const dot = document.getElementById("cursorDot");
+const ring = document.getElementById("cursorRing");
+
+let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
+let ringX = mouseX, ringY = mouseY;
+
+window.addEventListener("mousemove", (e)=>{
+  mouseX = e.clientX; mouseY = e.clientY;
+  dot.style.left = mouseX + "px";
+  dot.style.top  = mouseY + "px";
+});
+
+function animateRing(){
+  ringX += (mouseX - ringX) * 0.16;
+  ringY += (mouseY - ringY) * 0.16;
+  ring.style.left = ringX + "px";
+  ring.style.top  = ringY + "px";
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+/* Hover detection */
+const hoverablesSelector = "a, button, .project, .close, .pillLink";
+document.querySelectorAll(hoverablesSelector).forEach(el=>{
+  el.addEventListener("mouseenter", ()=> document.body.classList.add("is-hover"));
+  el.addEventListener("mouseleave", ()=> document.body.classList.remove("is-hover"));
+});
+
+/* Make project cards keyboard-accessible */
+document.querySelectorAll(".project[tabindex='0']").forEach(card=>{
+  card.addEventListener("keydown",(e)=>{
+    if(e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      card.click();
+    }
+  });
+});
+
+/* ===== Reveal on scroll ===== */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("in");
+      io.unobserve(entry.target);
+    }
+  });
+},{ threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el=> io.observe(el));
+
+/* ===== Magnetic Buttons ===== */
+const magnets = document.querySelectorAll(".magnetic");
+magnets.forEach(el=>{
+  el.addEventListener("mousemove",(e)=>{
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - (r.left + r.width/2);
+    const y = e.clientY - (r.top  + r.height/2);
+    el.style.transform = `translate(${x*0.18}px, ${y*0.18}px)`;
+  });
+  el.addEventListener("mouseleave",()=>{
+    el.style.transform = "translate(0px,0px)";
+  });
+});
+
+/* ===== Smooth transitions veil ===== */
+const veil = document.getElementById("veil");
+function veilOn(){ veil.classList.add("on"); }
+function veilOff(){ veil.classList.remove("on"); }
+
+/* ===== Welcome enter ===== */
+function enterSite(){
+  veilOn();
+  const w = document.getElementById("welcome");
+  w.style.opacity="0";
+  w.style.transform="scale(1.02)";
+  setTimeout(()=>{
+    w.style.display="none";
+    veilOff();
+  }, 520);
+}
+
+/* ===== Modal open/close ===== */
+function openModal(id){
+  veilOn();
+  setTimeout(()=>{
+    const el = document.getElementById(id);
+    if(el) el.style.display="block";
+    veilOff();
+  }, 180);
+}
+function closeModal(){
+  veilOn();
+  document.querySelectorAll(".modal").forEach(modal=>{
+    modal.style.display="none";
+  });
+  setTimeout(()=> veilOff(), 180);
+}
+window.addEventListener("keydown",(e)=>{
+  if(e.key === "Escape"){
+    closeModal();
+    hideCallConfirm();
+  }
+});
+
+/* ===== Scroll Meter Logic ===== */
+const scrollFill = document.getElementById("scrollFill");
+const scrollPct = document.getElementById("scrollPct");
+
+function updateScrollMeter(){
+  const doc = document.documentElement;
+  const scrollTop = doc.scrollTop || document.body.scrollTop;
+  const scrollHeight = doc.scrollHeight - doc.clientHeight;
+  const p = scrollHeight > 0 ? (scrollTop / scrollHeight) : 0;
+  const pct = Math.round(p * 100);
+  scrollFill.style.height = (p * 100) + "%";
+  scrollPct.textContent = pct + "%";
+}
+window.addEventListener("scroll", updateScrollMeter, { passive:true });
+window.addEventListener("resize", updateScrollMeter);
+updateScrollMeter();
+
+/* ===== Animated circle stats ===== */
+function animateStats(){
+  const wraps = document.querySelectorAll(".ringWrap");
+  wraps.forEach(w=>{
+    const target = Math.max(0, Math.min(100, parseInt(w.dataset.value || "0", 10)));
+    const fg = w.querySelector("circle.fg");
+    const num = w.querySelector(".num");
+    if(!fg || !num) return;
+
+    const circumference = 302; // matches dasharray
+    const duration = 900 + Math.random()*350;
+    const t0 = performance.now();
+
+    function tick(t){
+      const k = Math.min(1, (t - t0) / duration);
+      const e = 1 - Math.pow(1-k, 3); // easeOutCubic
+      const v = target * e;
+
+      num.textContent = Math.round(v);
+      const offset = circumference * (1 - (v/100));
+      fg.style.strokeDashoffset = offset.toFixed(2);
+
+      if(k < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* animate stats when visible */
+let statsAnimated = false;
+const statsEl = document.getElementById("stats");
+if(statsEl){
+  const statsObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting && !statsAnimated){
+        statsAnimated = true;
+        animateStats();
+      }
+    });
+  }, { threshold: 0.25 });
+  statsObserver.observe(statsEl);
+}
+
+/* ===== Call confirm (before dialing) ===== */
+const callBtn = document.getElementById("callBtn");
+const confirmCall = document.getElementById("confirmCall");
+const confirmCallLink = document.getElementById("confirmCallLink");
+
+function showCallConfirm(tel){
+  const safe = (tel || "").replace(/\s+/g,'');
+  confirmCallLink.href = "tel:" + safe;
+  confirmCall.classList.add("on");
+  veilOn();
+}
+function hideCallConfirm(){
+  confirmCall.classList.remove("on");
+  veilOff();
+}
+callBtn.addEventListener("click",(e)=>{
+  e.preventDefault();
+  const tel = callBtn.dataset.tel || "+306949711637";
+  showCallConfirm(tel);
+});
+
+/* ===== Welcome mouse glow + shy Enter button ===== */
+const mouseGlow = document.getElementById("mouseGlow");
+const enterBtn = document.getElementById("enterBtn");
+const welcome = document.getElementById("welcome");
+
+window.addEventListener("mousemove", (e)=>{
+  if(mouseGlow && welcome && welcome.style.display !== "none"){
+    const r = welcome.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    mouseGlow.style.setProperty("--mx", x + "%");
+    mouseGlow.style.setProperty("--my", y + "%");
+  }
+
+  if(enterBtn && welcome && welcome.style.display !== "none"){
+    const b = enterBtn.getBoundingClientRect();
+    const dx = e.clientX - (b.left + b.width/2);
+    const dy = e.clientY - (b.top + b.height/2);
+    const dist = Math.hypot(dx, dy);
+
+    if(dist < 90){
+      const push = (90 - dist) / 90;
+      const px = (dx / (dist || 1)) * (-18 * push);
+      const py = (dy / (dist || 1)) * (-12 * push);
+      enterBtn.style.transform = `translate(${px}px, ${py}px)`;
+    }else{
+      enterBtn.style.transform = "translate(0px, 0px)";
+    }
+  }
+});
+</script>
+
+</body>
+</html>
